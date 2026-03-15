@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# 이미지/개인 파일
+*.JPG
+*.jpg
+image.png
+
+# 다른 프로젝트 디렉토리
+bucket-list-main/
+
+# 임시 파일
+todo-app-plan.json
+*.log
+*.tmp
