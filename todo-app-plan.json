@@ -1,0 +1,122 @@
+{
+  "project": "Todo App",
+  "description": "Vanilla JS + Tailwind CSS Todo 앱. bucket-list 앱 구조 재사용.",
+  "location": "/Users/peso/workspace/claude-code-mastery/todo-app/",
+  "techStack": {
+    "frontend": "Vanilla JS (ES6+)",
+    "css": "Tailwind CSS (CDN) + custom styles.css",
+    "persistence": "LocalStorage",
+    "buildSystem": "없음 (index.html 직접 실행)"
+  },
+  "fileStructure": [
+    "todo-app/index.html",
+    "todo-app/css/styles.css",
+    "todo-app/js/storage.js",
+    "todo-app/js/app.js"
+  ],
+  "dataModel": {
+    "storageKey": "todoList",
+    "fields": {
+      "id": "string (Date.now().toString())",
+      "title": "string",
+      "completed": "boolean",
+      "createdAt": "string (ISO)",
+      "completedAt": "string | null",
+      "priority": "'high' | 'medium' | 'low'",
+      "dueDate": "string | null ('YYYY-MM-DD')",
+      "category": "string ('' if not set)"
+    }
+  },
+  "storage": {
+    "object": "TodoStorage",
+    "methods": [
+      "load() → Array",
+      "save(todoList) → boolean",
+      "addItem({ title, priority, dueDate, category }) → Object",
+      "updateItem(id, { title, priority, dueDate, category }) → boolean",
+      "deleteItem(id) → boolean",
+      "toggleComplete(id) → boolean",
+      "getStats() → { total, completed, active, overdue, completionRate }",
+      "getFilteredList({ status, priority, category }) → Array",
+      "getCategories() → string[]"
+    ],
+    "overdueRule": "!completed && dueDate && new Date(dueDate) < today_midnight"
+  },
+  "app": {
+    "class": "TodoApp",
+    "state": {
+      "filters": "{ status: 'all', priority: 'all', category: 'all' }",
+      "editingId": "null"
+    },
+    "methods": {
+      "init": "cacheElements() → bindEvents() → render()",
+      "eventHandlers": [
+        "handleAdd(e)",
+        "handleFilter(e)  // data-filter-type / data-filter-value 기반",
+        "handleCategoryFilterChange(e)",
+        "handleToggle(id)",
+        "handleDelete(id)  // storage에서 title 조회 (XSS 방지)",
+        "openEditModal(id)",
+        "closeEditModal()",
+        "handleEditSubmit(e)"
+      ],
+      "rendering": [
+        "updateStats()  // total, completed, active, overdue",
+        "renderList(items)",
+        "createTodoItemHTML(item)  // 우선순위 배지, 마감일, 카테고리 태그, overdue 하이라이트",
+        "refreshCategoryFilter()  // select 옵션 동적 갱신 (현재 선택값 유지)"
+      ],
+      "utils": [
+        "isOverdue(item)",
+        "formatDate(isoDateStr)  // '오늘' / 'N일 후' / '마감 초과 · 날짜'",
+        "getPriorityConfig(priority)  // → { label, colorClasses }",
+        "escapeHtml(text)"
+      ]
+    }
+  },
+  "ui": {
+    "sections": [
+      "Header: 제목 + 부제목",
+      "Stats bar: Total / Completed / Active / Overdue",
+      "Add form: title + priority select + due date + category + 추가 버튼",
+      "Filter bar: Status 버튼 (all/active/completed) + Priority 버튼 (all/high/medium/low) + Category select (동적)",
+      "Todo list: #todoListContainer",
+      "Empty state",
+      "Edit modal: 5개 필드 + 저장/취소"
+    ],
+    "scriptLoadOrder": ["storage.js", "app.js"]
+  },
+  "css": {
+    "colorTheme": "Teal-Cyan-Emerald (기존 bucket-list Purple-Pink에서 변경)",
+    "background": "linear-gradient(135deg, #0f766e, #0891b2, #059669)",
+    "accentButton": "linear-gradient(135deg, #0f766e, #0891b2)",
+    "reusedPatterns": [
+      "glassmorphism 카드",
+      "slideIn / fadeIn / scaleIn 애니메이션",
+      "모달 backdrop blur",
+      "필터 버튼 스타일",
+      "모바일 반응형 브레이크포인트"
+    ],
+    "newClasses": {
+      ".todo-item--overdue": "border-left: 4px solid #ef4444; background: rgba(254,242,242,0.95)",
+      ".todo-item--completed": "background: rgba(240,253,250,0.95)",
+      ".priority-badge": "pill 스타일 — high=red, medium=yellow, low=green",
+      ".category-tag": "teal 계열 pill",
+      ".due-date--overdue": "color: #dc2626",
+      ".due-date--soon": "color: #d97706 (3일 이내)"
+    }
+  },
+  "implementationOrder": [
+    "1. css/styles.css",
+    "2. index.html",
+    "3. js/storage.js",
+    "4. js/app.js (handleAdd → handleToggle → handleDelete → handleFilter → editModal)"
+  ],
+  "referenceFiles": [
+    "/Users/peso/workspace/claude-code-mastery/bucket-list-main/js/storage.js",
+    "/Users/peso/workspace/claude-code-mastery/bucket-list-main/js/app.js",
+    "/Users/peso/workspace/claude-code-mastery/bucket-list-main/css/styles.css",
+    "/Users/peso/workspace/claude-code-mastery/bucket-list-main/index.html"
+  ],
+  "verification": "open /Users/peso/workspace/claude-code-mastery/todo-app/index.html"
+}
